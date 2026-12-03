@@ -32,16 +32,18 @@ class ChatImageController extends Controller
 
         try {
             $fallbackModels = [
-                'dots-studio/dots-3-note-preview:free',
-                'particle-ai/particle-1:free',
+                'nvidia/nemotron-3.5-super-vl:free',
+                'openrouter/free',
                 'google/gemma-4-31b-it:free',
+                'google/gemma-4-26b-a4b-it:free',
             ];
+            $response = null;
 
             foreach ($fallbackModels as $model) {
                 $response = Http::acceptJson()
                     ->withToken($key)
                     ->connectTimeout(5)
-                    ->timeout(60)
+                    ->timeout(25)
                     ->post('https://openrouter.ai/api/v1/chat/completions', [
                         'model' => $model,
                         'messages' => [[
@@ -57,15 +59,19 @@ class ChatImageController extends Controller
                     break;
                 }
 
-                if (! in_array($response->status(), [429, 400, 422])) {
+                if (! in_array($response->status(), [400, 404, 422, 429, 502, 503], true)) {
                     $response->throw();
                 }
             }
 
-            if (! $response->successful()) {
+            if ($response === null || ! $response->successful()) {
+                $status = $response?->status();
+
                 return response()->json([
-                    'error' => 'The AI provider is temporarily rate-limited or unavailable. Please try again shortly.',
-                ], 429);
+                    'error' => $status === 429
+                        ? 'The AI provider is temporarily rate-limited or unavailable. Please try again shortly.'
+                        : 'The AI provider could not analyze the image.',
+                ], $status === 429 ? 429 : 502);
             }
 
             $text = $response->json('choices.0.message.content');

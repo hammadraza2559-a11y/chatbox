@@ -54,4 +54,24 @@ class ChatApiTest extends TestCase
                 'error' => 'The AI provider is temporarily rate-limited. Please try again shortly.',
             ]);
     }
+
+    public function test_chat_falls_back_when_a_model_returns_429_or_404(): void
+    {
+        Http::preventStrayRequests();
+        Http::fake([
+            'https://openrouter.ai/api/v1/chat/completions' => Http::sequence()
+                ->push(['error' => ['message' => 'Rate limited']], 429)
+                ->push(['error' => ['message' => 'Model not found']], 404)
+                ->push([
+                    'choices' => [[
+                        'message' => ['content' => 'Fallback reply worked!'],
+                    ]],
+                ], 200),
+        ]);
+        config(['services.openrouter.key' => 'test-key']);
+
+        $this->postJson('/chat', ['message' => 'Hello'])
+            ->assertOk()
+            ->assertJson(['text' => 'Fallback reply worked!']);
+    }
 }

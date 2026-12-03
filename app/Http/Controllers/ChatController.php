@@ -30,20 +30,20 @@ class ChatController extends Controller
         try {
             $fallbackModels = [
                 (string) config('services.openrouter.model'),
-                'particle-ai/particle-1:free',
-                'recursive/flint-v1.0:free',
+                'openrouter/free',
                 'nvidia/nemotron-3.5-super-vl:free',
-                'dots-studio/dots-3-note-preview:free',
                 'nvidia/nemotron-3.5-lightning:free',
+                'recursive/flint-v1.1:free',
             ];
 
             $fallbackModels = array_values(array_unique(array_filter($fallbackModels)));
+            $response = null;
 
             foreach ($fallbackModels as $model) {
                 $response = Http::acceptJson()
                     ->withToken($key)
                     ->connectTimeout(5)
-                    ->timeout(60)
+                    ->timeout(25)
                     ->post('https://openrouter.ai/api/v1/chat/completions', [
                         'model' => $model,
                         'messages' => [
@@ -55,15 +55,19 @@ class ChatController extends Controller
                     break;
                 }
 
-                if ($response->status() !== 429) {
+                if (! in_array($response->status(), [404, 429, 502, 503], true)) {
                     $response->throw();
                 }
             }
 
-            if (! $response->successful()) {
+            if ($response === null || ! $response->successful()) {
+                $status = $response?->status();
+
                 return response()->json([
-                    'error' => 'The AI provider is temporarily rate-limited. Please try again shortly.',
-                ], 429);
+                    'error' => $status === 429
+                        ? 'The AI provider is temporarily rate-limited. Please try again shortly.'
+                        : 'The AI provider could not complete the request.',
+                ], $status === 429 ? 429 : 502);
             }
 
             $text = $response->json('choices.0.message.content');
