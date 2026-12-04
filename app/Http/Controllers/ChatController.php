@@ -66,15 +66,18 @@ class ChatController extends Controller
                 }
             }
 
-            if ($response === null || ! $response->successful()) {
-                $status = $response?->status();
+           if ($response === null || ! $response->successful()) {
 
-                return response()->json([
-                    'error' => $status === 429
-                        ? 'The AI provider is temporarily rate-limited. Please try again shortly.'
-                        : 'The AI provider could not complete the request.',
-                ], $status === 429 ? 429 : 502);
-            }
+    $status = $response?->status() ?? 502;
+
+    logger()->error('OpenRouter API failed', [
+        'status' => $status,
+    ]);
+
+    return response()->json([
+        'error' => 'OpenRouter API error: HTTP ' . $status,
+    ], $status === 429 ? 429 : 502);
+}
 
             $text = $response->json('choices.0.message.content');
 
