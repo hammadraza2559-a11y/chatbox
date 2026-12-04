@@ -20,7 +20,7 @@ class ChatImageController extends Controller
             'image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
 
-        $key = (string) config('services.openrouter.key');
+        $key = trim((string) config('services.openrouter.key'));
 
         if ($key === '') {
             return response()->json(['error' => 'The OpenRouter API key is not configured.'], 503);
@@ -29,6 +29,12 @@ class ChatImageController extends Controller
         $image = $request->file('image');
         $base64 = base64_encode($image->get());
         $mime = $image->getMimeType() ?: 'application/octet-stream';
+
+        if (preg_match('/\s/', $key)) {
+            return response()->json([
+                'error' => 'The OpenRouter API key contains invalid whitespace. Check the environment variable.',
+            ], 503);
+        }
 
         try {
             $fallbackModels = [

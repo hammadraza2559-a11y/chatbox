@@ -19,11 +19,17 @@ class ChatController extends Controller
             'message' => ['required', 'string', 'max:4000'],
         ]);
 
-        $key = (string) config('services.openrouter.key');
+        $key = trim((string) config('services.openrouter.key'));
 
         if ($key === '') {
             return response()->json([
                 'error' => 'The OpenRouter API key is not configured.',
+            ], 503);
+        }
+
+        if (preg_match('/\s/', $key)) {
+            return response()->json([
+                'error' => 'The OpenRouter API key contains invalid whitespace. Check the environment variable.',
             ], 503);
         }
 
