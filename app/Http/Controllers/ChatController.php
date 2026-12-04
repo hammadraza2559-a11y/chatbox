@@ -85,16 +85,18 @@ class ChatController extends Controller
             }
 
             return response()->json(['text' => $text]);
-        } catch (RequestException $exception) {
-            $status = $exception->response->status();
+     } catch (RequestException $exception) {
 
-            return response()->json([
-                'error' => 'The AI provider could not complete the request.',
-            ], $status === 429 ? 429 : 502);
-        } catch (ConnectionException) {
-            return response()->json([
-                'error' => 'Could not connect to the AI provider. Please try again.',
-            ], 502);
-        }
+    $status = $exception->response->status();
+
+    logger()->error('OpenRouter request failed', [
+        'status' => $status,
+    ]);
+
+    return response()->json([
+        'error' => 'OpenRouter API error: HTTP ' . $status,
+    ], 502);
+
+}
     }
 }
