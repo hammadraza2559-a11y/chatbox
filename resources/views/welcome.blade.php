@@ -414,21 +414,14 @@
   <script>
   const get = id => document.getElementById(id)
   const storageKey = 'chatbot-studio-v1'
-  const sample = [
-    { role: 'user', text: 'Hello' },
-    { role: 'assistant', text: 'I’m up for anything! Whether it’s a story, a poem, a brainstorming session, or answering questions, I’m ready to dive in. What are you in the mood for?' }
-  ]
-  let chats = ['Chat 1', 'Chat 2', 'Chat 3'].map((title, index) => ({
-    title, messages: index === 0 ? sample : []
-  }))
+  let chats = [{ title: 'Chat 1', messages: [] }]
   let active = 0
   let showHistory = true
 
   try {
-    const saved = localStorage.getItem(storageKey)
-    if (saved) chats = JSON.parse(saved)
+    localStorage.removeItem(storageKey)
   } catch {
-    // The demo also works when browser storage is unavailable.
+    // Ignore when browser storage is unavailable.
   }
 
   function element(tag, classes, label) {
@@ -537,7 +530,6 @@
 
   function render() {
     updateComposer()
-    try { localStorage.setItem(storageKey, JSON.stringify(chats)) } catch {}
     const messages = get('messages')
     messages.replaceChildren()
     const current = currentChat()
