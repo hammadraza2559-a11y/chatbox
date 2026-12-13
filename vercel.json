@@ -13,11 +13,15 @@
         {
             "src": "public/robots.txt",
             "use": "@vercel/static"
+        },
+        {
+            "src": "public/img.jpg",
+            "use": "@vercel/static"
         }
     ],
     "routes": [
         {
-            "src": "/(favicon\\.ico|robots\\.txt)",
+            "src": "/(favicon\\.ico|robots\\.txt|img\\.jpg)",
             "dest": "/public/$1"
         },
         {

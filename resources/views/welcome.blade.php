@@ -58,8 +58,9 @@
     <aside aria-label="Main sidebar"
       class="bg-black md:sticky md:top-0 md:max-h-dvh md:self-start md:overflow-y-auto md:overscroll-y-contain">
       <div class="flex min-h-[113px] items-center gap-3 border-b border-white/10 px-5 2xl:px-[30px]">
-        <div id="brand" class="flex items-center gap-3"><span
-            class="size-[70px] shrink-0 rounded-[14px] bg-[#1b1c1e]"></span>
+        <div id="brand" class="flex items-center gap-3"><img
+            src="{{ asset('img.jpg') }}" alt="ChatBot"
+            class="size-[70px] shrink-0 rounded-[14px] bg-[#1b1c1e] object-cover">
           <div>
             <div class="flex items-center gap-2">
               <h1 class="text-[18px] font-bold leading-tight">ChatBot</h1>
@@ -170,10 +171,55 @@
           <button aria-pressed="false" data-open-pro data-pro-model="GPT-4o" aria-haspopup="dialog"
             class="rounded-[10px] px-3 py-2 text-sm font-bold hover:bg-white/10 aria-pressed:bg-[#008cff] sm:px-[14px] sm:text-base">GPT-4o</button>
         </div>
-        <button data-open-pro aria-haspopup="dialog" aria-label="Pro" class="rounded-[17px] hover:brightness-110"><img alt=""
-            class="h-10 w-auto sm:h-[50px]"
-            src="data:image/png;base64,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"></button>
+        @php
+          $authProfile = auth()->user() ?: session('google_user');
+          $authName = data_get($authProfile, 'name');
+          $authEmail = data_get($authProfile, 'email');
+          $authAvatar = data_get($authProfile, 'avatar');
+        @endphp
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+          @if ($authEmail)
+            <div class="flex items-center gap-2 rounded-[14px] border border-white/15 bg-[#1b1c1e] px-3 py-1.5 text-sm">
+              @if ($authAvatar)
+                <img src="{{ $authAvatar }}" alt="{{ $authName }}" referrerpolicy="no-referrer" class="size-7 rounded-full object-cover">
+              @else
+                <span class="grid size-7 place-items-center rounded-full bg-[#008cff] text-xs font-bold text-white">{{ strtoupper(substr((string) ($authName ?: $authEmail), 0, 1)) }}</span>
+              @endif
+              <div class="hidden min-w-0 max-w-[140px] sm:block">
+                <p class="truncate text-xs font-semibold leading-tight text-white">{{ $authName }}</p>
+                <p class="truncate text-[11px] leading-tight text-neutral-400">{{ $authEmail }}</p>
+              </div>
+              <form method="POST" action="{{ route('logout') }}">
+                @csrf
+                <button type="submit" class="rounded-lg bg-white/10 px-2.5 py-1 text-xs font-semibold text-neutral-200 hover:bg-white/20">Sign out</button>
+              </form>
+            </div>
+          @else
+            <a href="{{ route('auth.google.redirect') }}"
+              class="inline-flex h-10 items-center gap-2 rounded-[14px] border border-white/15 bg-[#1b1c1e] px-3.5 text-xs font-semibold text-white transition hover:border-[#008cff] hover:bg-[#242527] sm:h-[50px] sm:px-4 sm:text-sm">
+              <svg class="size-4 shrink-0 sm:size-5" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.2-1.4 3.6-5.5 3.6-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.9 1.5l2.6-2.5C16.8 3.1 14.6 2.2 12 2.2 6.6 2.2 2.2 6.6 2.2 12s4.4 9.8 9.8 9.8c5.7 0 9.4-4 9.4-9.6 0-.6-.1-1.1-.2-1.6H12z"/>
+                <path fill="#34A853" d="M3.3 7.3l3.2 2.3C7.4 7.7 9.5 6.2 12 6.2c1.9 0 3.1.8 3.9 1.5l2.6-2.5C16.8 3.1 14.6 2.2 12 2.2 8.2 2.2 4.9 4.4 3.3 7.3z"/>
+                <path fill="#FBBC05" d="M12 21.8c2.6 0 4.8-.9 6.4-2.4l-3-2.5c-.8.6-1.9 1-3.4 1-2.6 0-4.8-1.7-5.6-4.1l-3.2 2.5c1.6 3.2 4.9 5.5 8.8 5.5z"/>
+                <path fill="#4285F4" d="M21.4 12.2c0-.6-.1-1.1-.2-1.6H12v3.9h5.5c-.3 1.4-1.1 2.4-2.1 3.1l3 2.5c1.8-1.7 3-4.1 3-7.9z"/>
+              </svg>
+              <span>Sign in with Google</span>
+            </a>
+          @endif
+          <button data-open-pro aria-haspopup="dialog" aria-label="Pro" class="rounded-[17px] hover:brightness-110"><img alt=""
+              class="h-10 w-auto sm:h-[50px]"
+              src="data:image/png;base64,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"></button>
+        </div>
       </header>
+      @if (session('auth_error'))
+        <div role="alert" class="rounded-2xl border border-red-500/40 bg-red-950/50 px-4 py-3 text-sm text-red-200">
+          {{ session('auth_error') }}
+        </div>
+      @elseif (session('auth_status'))
+        <div role="status" class="rounded-2xl border border-emerald-500/40 bg-emerald-950/50 px-4 py-3 text-sm text-emerald-200">
+          {{ session('auth_status') }}
+        </div>
+      @endif
 
       <div id="workspace"
         class="grid min-h-0 flex-1 gap-5 xl:gap-[30px] xl:grid-cols-[minmax(0,1fr)_minmax(245px,26.24%)]">
@@ -374,12 +420,12 @@
         <div class="mt-5 mx-auto max-w-[620px] grid gap-3 sm:grid-cols-2">
           <div>
             <label for="modal-customer-name" class="block text-xs font-medium text-neutral-400 mb-1">Your Name</label>
-            <input type="text" id="modal-customer-name" placeholder="Hammad Raza"
+            <input type="text" id="modal-customer-name" placeholder="Hammad Raza" value="{{ $authName }}"
               class="w-full rounded-xl border border-white/15 bg-[#0f0f0f] px-3.5 py-2.5 text-sm text-white placeholder:text-neutral-500 focus:border-[#008cff] focus:outline-none">
           </div>
           <div>
             <label for="modal-customer-email" class="block text-xs font-medium text-neutral-400 mb-1">Email for Receipt</label>
-            <input type="email" id="modal-customer-email" placeholder="you@example.com"
+            <input type="email" id="modal-customer-email" placeholder="you@example.com" value="{{ $authEmail }}"
               class="w-full rounded-xl border border-white/15 bg-[#0f0f0f] px-3.5 py-2.5 text-sm text-white placeholder:text-neutral-500 focus:border-[#008cff] focus:outline-none">
           </div>
         </div>
