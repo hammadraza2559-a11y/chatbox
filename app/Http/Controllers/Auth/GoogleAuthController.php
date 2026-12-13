@@ -5,12 +5,14 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Database\QueryException;
+use Illuminate\Database\SQLiteDatabaseDoesNotExistException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
+use PDOException;
 
 class GoogleAuthController extends Controller
 {
@@ -169,7 +171,7 @@ class GoogleAuthController extends Controller
             }
 
             Auth::login($user, true);
-        } catch (QueryException) {
+        } catch (QueryException|PDOException|SQLiteDatabaseDoesNotExistException) {
             // Stateless deployments (e.g. cookie sessions without a database) fall back to session profile.
         }
     }

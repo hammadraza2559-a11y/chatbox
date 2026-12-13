@@ -116,4 +116,64 @@ class GoogleAuthTest extends TestCase
 
         $this->assertGuest();
     }
+
+    public function test_google_redirect_uses_https_behind_vercel_proxy(): void
+    {
+        config([
+            'services.google.client_id' => 'google-client-id',
+            'services.google.client_secret' => 'google-client-secret',
+            'services.google.redirect' => '',
+        ]);
+
+        $response = $this->withHeaders([
+            'Host' => 'chatbox-demo.vercel.app',
+            'X-Forwarded-Host' => 'chatbox-demo.vercel.app',
+            'X-Forwarded-Proto' => 'https',
+        ])->get('http://chatbox-demo.vercel.app/auth/google');
+
+        $response->assertRedirect();
+        $location = (string) $response->headers->get('Location');
+
+        $this->assertStringContainsString(
+            'redirect_uri='.urlencode('https://chatbox-demo.vercel.app/auth/google/callback'),
+            $location
+        );
+    }
+
+    public function test_google_callback_falls_back_to_session_when_sqlite_database_is_missing(): void
+    {
+        Http::preventStrayRequests();
+        Http::fake([
+            'https://oauth2.googleapis.com/token' => Http::response([
+                'access_token' => 'google-access-token',
+                'token_type' => 'Bearer',
+            ]),
+            'https://openidconnect.googleapis.com/v1/userinfo' => Http::response([
+                'sub' => 'google-999',
+                'name' => 'Vercel User',
+                'email' => 'vercel@example.com',
+                'picture' => 'https://example.com/vercel.png',
+            ]),
+        ]);
+
+        config([
+            'services.google.client_id' => 'google-client-id',
+            'services.google.client_secret' => 'google-client-secret',
+            'services.google.redirect' => 'https://chatbox-demo.vercel.app/auth/google/callback',
+            'database.default' => 'sqlite',
+            'database.connections.sqlite.database' => '/nonexistent/path/database.sqlite',
+        ]);
+
+        $response = $this->withSession(['google_oauth_state' => 'valid-state'])
+            ->get('/auth/google/callback?code=auth-code-123&state=valid-state');
+
+        $response->assertRedirect('/')
+            ->assertSessionHas('auth_status', 'Signed in as Vercel User.')
+            ->assertSessionHas('google_user.email', 'vercel@example.com');
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Vercel User')
+            ->assertSee('Sign out');
+    }
 }
